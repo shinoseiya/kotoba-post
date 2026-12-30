@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('assert');
 const nodes={app:{style:{setProperty(){}}}},store={},localStorage={setItem(k,v){store[k]=v},getItem(k){return store[k]}},window={scrollTo(){}},document={getElementById(k){return nodes[k]??={}}};
-let src=fs.readFileSync('dist/data.js','utf8')+fs.readFileSync('dist/game.js','utf8');
+let src=['data','reader','kamome','game'].map(name=>fs.readFileSync('dist/'+name+'.js','utf8')).join('\n');
 eval(src+`
 routes()
 for(let k=0;k<24;k++){
