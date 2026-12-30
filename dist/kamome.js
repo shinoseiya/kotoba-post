@@ -48,8 +48,8 @@ function readKamome() {
     B('自分で確かめる','inspectMail()','line full'))
 }
 
-function revisionMarkup() {
-  const after = job.text.trim(), before = job.tries.at(-2)?.t
+function revisionMarkup(before = job.tries.at(-2)?.t) {
+  const after = job.text.trim()
   if (!before || before === after) return E(after)
   let start = 0, end = 0
   while (start < Math.min(before.length,after.length) && before[start] === after[start]) start++

@@ -30,7 +30,11 @@ function town(i){p=i;d=ports[p];paint('<div class="label">第'+(p+1)+'章　'+d.
 function openJob(k){p=Math.floor(k/4);m=k%4;d=ports[p];stage=d[keys[m]];job=save.notes[k]??{voice:'',text:'',end:'',tries:[],seen:false,hint:false,choice:-1,checks:[false,false]};save.notes[k]=job;persist();compose()}
 function title(){return '<div class="row">'+B(d.face+' '+d.place,'town('+p+')','label')+'<span class="muted">'+types[m]+'　'+(m+1)+'/4</span></div><h1>'+stage[0]+'</h1>'}
 const box=(k,l,rows=3)=>'<label class="field"><span>'+l+'</span><textarea maxlength="450" '+(rows===1?'class="short"':'')+' rows="'+rows+'" id="'+k+'" oncompositionstart="composing=true" oncompositionend="composing=false;setField(this)" oninput="setField(this)">'+E(job[k])+'</textarea></label>';
-function setField(el){job[el.id]=el.value;persist();if(el.id==='text')update()}
+function setField(el){job[el.id]=el.value;persist();if(el.id==='text'){update();showRevision()}}
+function showRevision(){
+ const container=$('revision'), previous=job.tries.at(-1)?.t
+ if(container && previous)container.innerHTML=previous===job.text.trim()?'':revisionMarkup(previous)
+}
 function update(){if(!$('send'))return;let n=count(job.text);$('counter').textContent=n+(m===3?' / '+stage[3]:'')+'字';$('counter').className=m===3&&n>stage[3]?'danger':'muted';$('send').disabled=!job.text.trim()}
 function mark(k){if(!job[k]){(job.events??=[]).push({kind:k,afterAttempts:job.tries.length});job[k]=true;persist()}}
 function choose(a){job.choice=a;persist();compose()}
@@ -46,8 +50,8 @@ function compose(){let a=stage,last=job.tries.at(-1),s=title()+question();
  if(m===2&&job.choice!==a[3])return paint(s);
  if(!m)s+='<details '+(job.voice?'open':'')+'><summary>まず、口で答えてみる</summary><p class="note">ふだんの言い方でいいよ。マイクで入力するならキーボードから。話すだけでもOK。</p>'+box('voice','話した言葉のメモ',2)+'</details>';
  if(last)s+='<div class="tip">前の文　<span class="written">'+E(last.t)+'</span>'+(last.help?'<br>'+E(last.help):'')+'</div>';
- s+=box('text',m===3?'あなたの答え':'届ける一文',2)+'<div class="row"><small id="counter"></small>'+B('書き出しにこまったら','hintMe()','label')+'</div><div id="help"></div>'+B(m===1?'ポスに絵を作ってもらう':m===3?'自分の答えを見直す':'手紙をとじて届ける','deliver()','go full','send')+'<p class="note">書きかけでも手帳に残るよ。'+(m===1?'言葉を読み取れないときは、自分で絵を選べます。':p===0?'ポスがどう読んだか見てみよう。':'意味は自分でたしかめるよ。')+'</p>';
- paint(s);update();if(job.hint)hintMe()
+ s+=box('text',m===3?'あなたの答え':'届ける一文',2)+'<div id="revision" class="written"></div><div class="row"><small id="counter"></small>'+B('書き出しにこまったら','hintMe()','label')+'</div><div id="help"></div>'+B(m===1?'ポスに絵を作ってもらう':m===3?'自分の答えを見直す':'手紙をとじて届ける','deliver()','go full','send')+'<p class="note">書きかけでも手帳に残るよ。'+(m===1?'言葉を読み取れないときは、自分で絵を選べます。':p===0?'ポスがどう読んだか見てみよう。':'意味は自分でたしかめるよ。')+'</p>';
+ paint(s);update();showRevision();if(job.hint)hintMe()
 }
 function hintMe(){mark('hint');$('help').innerHTML='<div class="tip">'+[stage[4],'たとえば「左に〇〇、右に△△」や「〇〇の上に△△」と書けるよ。','まず、聞かれていることを一つだけ書こう。',stage[4]][m]+'</div>'+box('end','先に書く短いメモ（自由）',1)}
 function deliver(){if(composing||!job.text.trim())return;
