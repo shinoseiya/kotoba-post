@@ -18,6 +18,11 @@ function arrivalScene() {
   return pictures[m]
 }
 
+function skipArrival() {
+  for (const animation of app.getAnimations({subtree:true})) animation.cancel()
+  app.querySelector('.go')?.focus()
+}
+
 function readKamome() {
   const reading = readCurrent()
   const facts = reading.facts
